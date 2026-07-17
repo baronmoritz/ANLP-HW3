@@ -82,18 +82,26 @@ def dpo_loss(
     -------
     np.ndarray or float
         Per-example loss if reduction="none", otherwise a scalar.
-
-    TODO
-    ----
-    Implement:
-        logits = dpo_logits(...)
-        losses = -log(sigmoid(logits))
-
-    Use a numerically stable identity:
-        -log(sigmoid(z)) = log(1 + exp(-z)) = np.logaddexp(0, -z)
     """
-    # TODO: replace this with your implementation.
-    raise NotImplementedError("Implement dpo_loss in src/dpo_objective.py")
+    if reduction not in ("none", "mean", "sum"):
+        raise ValueError(f"reduction must be 'none', 'mean', or 'sum', got {reduction!r}")
+
+    logits = dpo_logits(
+        policy_chosen_logps,
+        policy_rejected_logps,
+        ref_chosen_logps,
+        ref_rejected_logps,
+        beta=beta,
+    )
+
+    # -log(sigmoid(z)) = log(1 + exp(-z))
+    losses = np.logaddexp(0.0, -logits)
+
+    if reduction == "none":
+        return losses
+    if reduction == "sum":
+        return float(np.sum(losses))
+    return float(np.mean(losses))
 
 
 def preference_accuracy(
