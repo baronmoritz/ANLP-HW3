@@ -216,3 +216,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# training artifacts
+hw3_q2_retrieval_embedding/outputs/
